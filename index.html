@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>마임축제 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.7/babel.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.577.0"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#e94560',
+            dark: '#0f0f1a',
+            card: '#1a1a2e',
+            accent: '#f5a623',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+    * { font-family: 'Noto Sans KR', sans-serif; box-sizing: border-box; }
+    body { background: #111; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    #root { width: 375px; height: 812px; overflow: hidden; position: relative; }
+    .phone-frame {
+      width: 375px;
+      height: 812px;
+      background: #0f0f1a;
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+      box-shadow: 0 0 0 2px #333, 0 0 0 6px #1a1a1a, 0 30px 80px rgba(0,0,0,0.8), inset 0 0 30px rgba(255,255,255,0.02);
+    }
+    .screen { width: 375px; height: 812px; overflow-y: auto; overflow-x: hidden; position: absolute; top: 0; left: 0; }
+    .screen::-webkit-scrollbar { display: none; }
+    .fade-in { animation: fadeIn 0.5s ease forwards; }
+    .slide-up { animation: slideUp 0.4s ease forwards; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 80px; background: rgba(15,15,26,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.08); }
+    .btn-primary { background: linear-gradient(135deg, #e94560, #c73652); color: white; border: none; border-radius: 16px; padding: 16px 32px; font-size: 16px; font-weight: 700; cursor: pointer; width: 100%; transition: all 0.2s; }
+    .btn-primary:hover { transform: scale(1.02); box-shadow: 0 8px 25px rgba(233,69,96,0.4); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-disabled { background: #2a2a3e; color: #555; border: none; border-radius: 16px; padding: 16px 32px; font-size: 16px; font-weight: 700; width: 100%; cursor: not-allowed; }
+    .card-hover { transition: all 0.2s; cursor: pointer; }
+    .card-hover:active { transform: scale(0.97); }
+    .gradient-text { background: linear-gradient(135deg, #e94560, #f5a623); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .progress-bar { height: 4px; background: #2a2a3e; border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #e94560, #f5a623); border-radius: 2px; transition: width 0.3s ease; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .silhouette-bg { background: radial-gradient(ellipse at 50% 80%, rgba(233,69,96,0.3) 0%, rgba(15,15,26,0) 70%); }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    // Lucide 아이콘 컴포넌트 헬퍼
+    const createLucideIcon = (iconName) => {
+      return ({ className = '', size = 24, strokeWidth = 2, ...props }) => {
+        const ref = React.useRef(null);
+        React.useEffect(() => {
+          if (ref.current && typeof lucide !== 'undefined' && lucide[iconName]) {
+            ref.current.innerHTML = '';
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            const iconNode = lucide.createElement(lucide[iconName]);
+            svg.innerHTML = iconNode.innerHTML;
+            Array.from(iconNode.attributes).forEach(attr => {
+              svg.setAttribute(attr.name, attr.value);
+            });
+            if (className) svg.setAttribute('class', className);
+            svg.setAttribute('width', size);
+            svg.setAttribute('height', size);
+            svg.setAttribute('stroke-width', strokeWidth);
+            ref.current.appendChild(svg);
+          }
+        }, [className, size, strokeWidth]);
+        return React.createElement('span', {
+          ref,
+          style: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center' },
+          ...props
+        });
+      };
+    };
+    const Home = createLucideIcon('Home');
+    const Mic2 = createLucideIcon('Mic2');
+    const HelpCircle = createLucideIcon('HelpCircle');
+    const User = createLucideIcon('User');
+    const MapPin = createLucideIcon('MapPin');
+    const Calendar = createLucideIcon('Calendar');
+    const Ticket = createLucideIcon('Ticket');
+    const Bell = createLucideIcon('Bell');
+    const Star = createLucideIcon('Star');
+    const ChevronRight = createLucideIcon('ChevronRight');
+    const ArrowLeft = createLucideIcon('ArrowLeft');
+    const Trophy = createLucideIcon('Trophy');
+    const Heart = createLucideIcon('Heart');
+    const CheckCircle = createLucideIcon('CheckCircle');
+    const XCircle = createLucideIcon('XCircle');
+    const RefreshCw = createLucideIcon('RefreshCw');
+    const Award = createLucideIcon('Award');
+    const Clock = createLucideIcon('Clock');
+    const Zap = createLucideIcon('Zap');
+    const BookOpen = createLucideIcon('BookOpen');
+    const Play = createLucideIcon('Play');
+
+    
+
+    // ─── 데이터 ───────────────────────────────────────────────
+    const quizData = [
+      {
+        id: 1,
+        question: "마임(Mime)의 어원이 된 그리스어로, '모방하는 사람'을 뜻하는 단어는?",
+        options: ["Mimikos", "Theatron", "Dramatis", "Choreia"],
+        answer: 0,
+        fact: "마임은 그리스어 'Mimikos'에서 유래했으며, 몸짓만으로 감정을 전달하는 예술입니다."
+      },
+      {
+        id: 2,
+        question: "마임 공연에서 보이지 않는 벽을 표현하는 기술을 무엇이라 하나요?",
+        options: ["에어 워킹", "더 월(The Wall)", "팬터마임 락", "실루엣 포즈"],
+        answer: 1,
+        fact: "더 월은 마임의 대표적 기법으로, 허공에 실제 벽이 있는 것처럼 표현하는 기술입니다."
+      },
+      {
+        id: 3,
+        question: "마임축제 2026의 메인 슬로건은 무엇인가요?",
+        options: ["침묵의 언어", "몸짓으로 전하는 이야기", "무언의 예술", "소리 없는 감동"],
+        answer: 1,
+        fact: "마임축제 2026의 슬로건 '몸짓으로 전하는 이야기'는 마임의 본질을 담고 있습니다."
+      },
+      {
+        id: 4,
+        question: "세계에서 가장 유명한 마임 공연자로 '화이트 페이스' 스타일을 완성한 인물은?",
+        options: ["찰리 채플린", "마르셀 마르소", "버스터 키튼", "자크 타티"],
+        answer: 1,
+        fact: "마르셀 마르소는 20세기 가장 위대한 마임 예술가로, '비프'라는 캐릭터로 유명합니다."
+      },
+      {
+        id: 5,
+        question: "마임축제 2026에서 운영하는 체험 프로그램 중 어린이를 위한 프로그램은?",
+        options: ["거리의 마임", "마임 워크숍", "어린이 마임", "마임 갈라쇼"],
+        answer: 2,
+        fact: "어린이 마임 프로그램은 아이들이 직접 마임을 배우고 체험할 수 있는 인기 프로그램입니다."
+      }
+    ];
+
+    const performances = [
+      { id: 1, title: "거리의 마임", time: "오늘 20:00", venue: "중앙광장 야외무대", tag: "야외공연", emoji: "🎭" },
+      { id: 2, title: "마임 워크숍", time: "내일 14:00", venue: "문화센터 2층", tag: "체험", emoji: "🎪" },
+      { id: 3, title: "어린이 마임", time: "D-3", venue: "어린이 공연장", tag: "가족", emoji: "🎨" },
+      { id: 4, title: "갈라 나이트", time: "D-5", venue: "대극장 메인홀", tag: "특별공연", emoji: "✨" },
+    ];
+
+    const categories = [
+      { id: 1, icon: "🎭", label: "공연소개", desc: "출연진 및 프로그램" },
+      { id: 2, icon: "📅", label: "프로그램 일정", desc: "날짜·시간별 스케줄" },
+      { id: 3, icon: "📍", label: "지도/오시는길", desc: "행사장 위치 안내" },
+      { id: 4, icon: "🎟️", label: "티켓 및 예매", desc: "예매 및 할인혜택" },
+      { id: 5, icon: "🧩", label: "퀴즈 이벤트", desc: "참여형 퀴즈 리워드" },
+      { id: 6, icon: "🤸", label: "참여형 콘텐츠", desc: "관객 체험 프로그램" },
+      { id: 7, icon: "📢", label: "공지사항", desc: "축제 공지 및 업데이트" },
+      { id: 8, icon: "👤", label: "사용자 프로필", desc: "개인 활동 기록" },
+    ];
+
+    // ─── 탭 바 ────────────────────────────────────────────────
+    const TabBar = ({ activeTab, onTabChange }) => {
+      const tabs = [
+        { id: 'home', icon: Home, label: '홈' },
+        { id: 'performance', icon: Play, label: '공연' },
+        { id: 'quiz', icon: HelpCircle, label: '퀴즈' },
+        { id: 'profile', icon: User, label: '프로필' },
+      ];
+      return (
+        <div className="tab-bar flex items-center justify-around px-4" style={{paddingBottom:'16px'}}>
+          {tabs.map(tab => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button key={tab.id} onClick={() => onTabChange(tab.id)}
+                className="flex flex-col items-center gap-1 py-2 px-4 rounded-xl transition-all"
+                style={{ color: active ? '#e94560' : '#555', background: active ? 'rgba(233,69,96,0.1)' : 'transparent' }}>
+                <Icon size={22} strokeWidth={active ? 2.5 : 1.8} />
+                <span style={{ fontSize: '10px', fontWeight: active ? 700 : 400 }}>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      );
+    };
+
+    // ─── 환영화면 ─────────────────────────────────────────────
+    const WelcomeScreen = ({ onStart }) => {
+      const [loaded, setLoaded] = React.useState(false);
+      React.useEffect(() => { setTimeout(() => setLoaded(true), 100); }, []);
+      return (
+        <div className="screen" style={{ background: 'linear-gradient(180deg, #0f0f1a 0%, #1a0a12 60%, #0f0f1a 100%)' }}>
+          {/* 배경 장식 */}
+          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden', pointerEvents: 'none' }}>
+            <div style={{ position: 'absolute', top: '10%', left: '-20%', width: '300px', height: '300px', background: 'radial-gradient(circle, rgba(233,69,96,0.15) 0%, transparent 70%)', borderRadius: '50%' }} />
+            <div style={{ position: 'absolute', bottom: '20%', right: '-20%', width: '250px', height: '250px', background: 'radial-gradient(circle, rgba(245,166,35,0.1) 0%, transparent 70%)', borderRadius: '50%' }} />
+            {/* 별빛 */}
+            {[...Array(20)].map((_, i) => (
+              <div key={i} style={{
+                position: 'absolute', width: '2px', height: '2px', borderRadius: '50%',
+                background: 'white', opacity: Math.random() * 0.5 + 0.1,
+                top: `${Math.random() * 60}%`, left: `${Math.random() * 100}%`,
+              }} />
+            ))}
+          </div>
+
+          <div className={`flex flex-col items-center px-8 transition-all duration-700 ${loaded ? 'opacity-100' : 'opacity-0'}`} style={{ paddingTop: '80px', paddingBottom: '100px', minHeight: '812px' }}>
+            {/* 상단 배지 */}
+            <div className="badge mb-6" style={{ background: 'rgba(233,69,96,0.15)', border: '1px solid rgba(233,69,96,0.3)', color: '#e94560' }}>
+              <span>⭐</span> MIME FESTIVAL 2026
+            </div>
+
+            {/* 마임 실루엣 */}
+            <div className="relative mb-8" style={{ width: '220px', height: '220px' }}>
+              <div style={{
+                width: '220px', height: '220px', borderRadius: '50%',
+                background: 'radial-gradient(ellipse, rgba(233,69,96,0.2) 0%, transparent 70%)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: '120px', lineHeight: 1,
+                animation: 'pulse 3s ease-in-out infinite',
+              }}>🎭</div>
+              <div style={{
+                position: 'absolute', bottom: '10px', right: '10px',
+                width: '50px', height: '50px', borderRadius: '50%',
+                background: 'linear-gradient(135deg, #e94560, #f5a623)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: '24px', boxShadow: '0 4px 15px rgba(233,69,96,0.5)',
+              }}>🎪</div>
+            </div>
+
+            {/* 타이틀 */}
+            <div className="text-center mb-3">
+              <div style={{ fontSize: '13px', letterSpacing: '4px', color: '#888', fontWeight: 600, marginBottom: '8px' }}>MIME FESTIVAL</div>
+              <h1 style={{ fontSize: '42px', fontWeight: 900, lineHeight: 1.1, marginBottom: '6px' }}>
+                <span className="gradient-text">2026</span>
+              </h1>
+              <div style={{ width: '40px', height: '3px', background: 'linear-gradient(90deg, #e94560, #f5a623)', borderRadius: '2px', margin: '0 auto 16px' }} />
+            </div>
+
+            {/* 슬로건 */}
+            <h2 style={{ fontSize: '22px', fontWeight: 800, color: 'white', textAlign: 'center', marginBottom: '12px', lineHeight: 1.4 }}>
+              몸짓으로 전하는<br />이야기
+            </h2>
+            <p style={{ fontSize: '14px', color: '#888', textAlign: 'center', lineHeight: 1.6, marginBottom: '40px' }}>
+              말이 없어도 통하는 감동<br />
+              2026년 봄, 당신을 초대합니다
+            </p>
+
+            {/* 일정 정보 */}
+            <div style={{
+              background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)',
+              borderRadius: '16px', padding: '16px 20px', marginBottom: '32px', width: '100%',
+            }}>
+              <div className="flex justify-between items-center mb-2">
+                <div className="flex items-center gap-2" style={{ color: '#aaa', fontSize: '13px' }}>
+                  <Calendar size={14} style={{ color: '#e94560' }} />
+                  <span>2026.04.18 — 04.27</span>
+                </div>
+                <div className="flex items-center gap-2" style={{ color: '#aaa', fontSize: '13px' }}>
+                  <MapPin size={14} style={{ color: '#e94560' }} />
+                  <span>춘천 명동거리</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2" style={{ color: '#aaa', fontSize: '13px' }}>
+                <Ticket size={14} style={{ color: '#f5a623' }} />
+                <span>무료 입장 · 일부 유료 공연</span>
+              </div>
+            </div>
+
+            {/* CTA 버튼 */}
+            <button className="btn-primary mb-3" onClick={onStart} style={{ fontSize: '17px', padding: '18px' }}>
+              🎭 축제 시작하기
+            </button>
+            <button style={{
+              background: 'transparent', border: '1px solid rgba(255,255,255,0.15)',
+              color: '#aaa', borderRadius: '16px', padding: '14px', width: '100%',
+              fontSize: '15px', fontWeight: 600, cursor: 'pointer',
+            }}>
+              공연 둘러보기
+            </button>
+
+            {/* 하단 힌트 */}
+            <p style={{ marginTop: '24px', fontSize: '12px', color: '#444' }}>스크롤하여 더 알아보기 ↓</p>
+          </div>
+        </div>
+      );
+    };
+
+    // ─── 홈(카테고리) 화면 ────────────────────────────────────
+    const HomeScreen = ({ onNavigate }) => {
+      return (
+        <div className="screen fade-in" style={{ background: '#0f0f1a', paddingBottom: '100px' }}>
+          {/* 헤더 */}
+          <div style={{ padding: '52px 20px 20px', background: 'linear-gradient(180deg, #1a0a12 0%, #0f0f1a 100%)' }}>
+            <div className="flex justify-between items-start">
+              <div>
+                <p style={{ fontSize: '13px', color: '#888', marginBottom: '4px' }}>MIME FESTIVAL 2026</p>
+                <h2 style={{ fontSize: '24px', fontWeight: 900, color: 'white' }}>안녕하세요 👋</h2>
+                <p style={{ fontSize: '14px', color: '#aaa', marginTop: '2px' }}>오늘도 마임의 세계로 오세요</p>
+              </div>
+              <button style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'rgba(233,69,96,0.15)', border: '1px solid rgba(233,69,96,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                <Bell size={18} style={{ color: '#e94560' }} />
+              </button>
+            </div>
+
+            {/* 배너 */}
+            <div style={{
+              marginTop: '20px', borderRadius: '20px', padding: '20px',
+              background: 'linear-gradient(135deg, #e94560 0%, #c73652 50%, #8b1a2e 100%)',
+              position: 'relative', overflow: 'hidden',
+            }}>
+              <div style={{ position: 'absolute', right: '-10px', top: '-10px', fontSize: '80px', opacity: 0.2 }}>🎭</div>
+              <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.7)', letterSpacing: '2px', marginBottom: '6px' }}>D-12 · 카운트다운</div>
+              <div style={{ fontSize: '20px', fontWeight: 900, color: 'white', marginBottom: '4px' }}>축제까지 12일 남았어요!</div>
+              <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.8)' }}>2026.04.18 개막 · 춘천 명동거리</div>
+            </div>
+          </div>
+
+          {/* 카테고리 그리드 */}
+          <div style={{ padding: '0 20px' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'white', marginBottom: '14px' }}>메뉴</h3>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              {categories.map((cat) => (
+                <div key={cat.id} className="card-hover"
+                  onClick={() => cat.id === 5 ? onNavigate('quiz') : cat.id === 8 ? onNavigate('profile') : null}
+                  style={{
+                    background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)',
+                    borderRadius: '16px', padding: '16px', cursor: 'pointer',
+                  }}>
+                  <div style={{ fontSize: '28px', marginBottom: '8px' }}>{cat.icon}</div>
+                  <div style={{ fontSize: '14px', fontWeight: 700, color: 'white', marginBottom: '3px' }}>{cat.label}</div>
+                  <div style={{ fontSize: '11px', color: '#666', lineHeight: 1.4 }}>{cat.desc}</div>
+                  {cat.id === 5 && (
+                    <div className="badge mt-2" style={{ background: 'rgba(233,69,96,0.15)', color: '#e94560', fontSize: '10px' }}>
+                      🔥 인기
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 다가오는 공연 */}
+          <div style={{ padding: '24px 20px 0' }}>
+            <div className="flex justify-between items-center mb-14px">
+              <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'white' }}>다가오는 공연</h3>
+              <span style={{ fontSize: '12px', color: '#e94560', cursor: 'pointer' }}>전체보기</span>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '14px' }}>
+              {performances.slice(0, 3).map(p => (
+                <div key={p.id} className="card-hover" style={{
+                  background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)',
+                  borderRadius: '14px', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: '14px',
+                }}>
+                  <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(233,69,96,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', flexShrink: 0 }}>
+                    {p.emoji}
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: '14px', fontWeight: 700, color: 'white' }}>{p.title}</div>
+                    <div style={{ fontSize: '12px', color: '#888', marginTop: '2px' }}>{p.time} · {p.venue}</div>
+                  </div>
+                  <div className="badge" style={{ background: 'rgba(245,166,35,0.15)', color: '#f5a623', fontSize: '10px', flexShrink: 0 }}>
+                    {p.tag}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // ─── 독서 기록 앱 상세 화면 (공연 화면) ──────────────────
+    const PerformanceScreen = ({ onNavigate }) => {
+      const [activeTab, setActiveTab] = React.useState('reading');
+      const [selectedBook, setSelectedBook] = React.useState(null);
+
+      const books = [
+        {
+          id: 1, emoji: '📖', title: '침묵의 언어', author: '에드워드 홀', pages: 240, readPages: 180,
+          genre: '인문학', rating: 4.5, date: '2025.12.01', status: '읽는 중',
+          review: '비언어적 소통의 깊이를 탐구하는 책. 마임 예술과 연결되는 지점이 많아 흥미롭다.',
+          color: '#e94560',
+        },
+        {
+          id: 2, emoji: '🎭', title: '몸의 언어', author: '앨런 피즈', pages: 320, readPages: 320,
+          genre: '심리학', rating: 5, date: '2025.11.15', status: '완독',
+          review: '몸짓이 말보다 더 많은 것을 전달한다는 사실을 과학적으로 설명한 명저.',
+          color: '#f5a623',
+        },
+        {
+          id: 3, emoji: '🌟', title: '예술가의 여정', author: '줄리아 카메론', pages: 280, readPages: 60,
+          genre: '예술', rating: 4, date: '2025.12.10', status: '읽는 중',
+          review: '창작의 블로킹을 극복하는 방법을 안내하는 책. 마임 연습에도 적용 가능.',
+          color: '#7c3aed',
+        },
+        {
+          id: 4, emoji: '💫', title: '퍼포먼스의 미학', author: '리처드 셰크너', pages: 400, readPages: 400,
+          genre: '공연예술', rating: 5, date: '2025.10.20', status: '완독',
+          review: '공연예술의 본질을 철학적으로 탐구한 책. 마임 예술을 이해하는 데 필수적인 책.',
+          color: '#0ea5e9',
+        },
+        {
+          id: 5, emoji: '🎨', title: '창의적 표현', author: '켄 로빈슨', pages: 260, readPages: 0,
+          genre: '교육', rating: 0, date: '-', status: '읽고 싶어요',
+          review: '',
+          color: '#10b981',
+        },
+      ];
+
+      const stats = [
+        { label: '올해 읽은 책', value: '12권', icon: '📚' },
+        { label: '총 독서 시간', value: '86시간', icon: '⏱️' },
+        { label: '완독률', value: '78%', icon: '✅' },
+        { label: '이번 달', value: '3권', icon: '📅' },
+      ];
+
+      if (selectedBook) {
+        const b = selectedBook;
+        const pct = Math.round((b.readPages / b.pages) * 100);
+        return (
+          <div className="screen fade-in" style={{ background: '#0f0f1a', paddingBottom: '100px' }}>
+            {/* 헤더 */}
+            <div style={{ padding: '52px 20px 20px', background: `linear-gradient(180deg, ${b.color}22 0%, #0f0f1a 100%)` }}>
+              <button onClick={() => setSelectedBook(null)} style={{ background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: '12px', padding: '8px 14px', color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', marginBottom: '20px' }}>
+                <ArrowLeft size={16} /> 목록으로
+              </button>
+              <div className="flex gap-16px" style={{ gap: '16px' }}>
+                <div style={{ width: '80px', height: '110px', borderRadius: '12px', background: `${b.color}22`, border: `2px solid ${b.color}44`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '40px', flexShrink: 0 }}>
+                  {b.emoji}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div className="badge mb-2" style={{ background: `${b.color}22`, color: b.color, fontSize: '11px' }}>{b.genre}</div>
+                  <h2 style={{ fontSize: '20px', fontWeight: 900, color: 'white', marginBottom: '4px' }}>{b.title}</h2>
+                  <p style={{ fontSize: '14px', color: '#888', marginBottom: '8px' }}>{b.author}</p>
+                  <div className="flex items-center gap-6px" style={{ gap: '6px' }}>
+                    {[1,2,3,4,5].map(s => (
+                      <span key={s} style={{ fontSize: '14px', color: s <= b.rating ? '#f5a623' : '#333' }}>★</span>
+                    ))}
+                    <span style={{ fontSize: '12px', color: '#666', marginLeft: '4px' }}>{b.rating > 0 ? b.rating : '-'}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ padding: '0 20px' }}>
+              {/* 상태 배지 */}
+              <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', flexWrap: 'wrap' }}>
+                <div className="badge" style={{ background: b.status === '완독' ? 'rgba(16,185,129,0.15)' : b.status === '읽는 중' ? 'rgba(233,69,96,0.15)' : 'rgba(255,255,255,0.08)', color: b.status === '완독' ? '#10b981' : b.status === '읽는 중' ? '#e94560' : '#888', fontSize: '12px' }}>
+                  {b.status === '완독' ? '✅' : b.status === '읽는 중' ? '📖' : '🔖'} {b.status}
+                </div>
+                <div className="badge" style={{ background: 'rgba(255,255,255,0.06)', color: '#888', fontSize: '12px' }}>
+                  📅 {b.date}
+                </div>
+              </div>
+
+              {/* 독서 진행률 */}
+              <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '18px', marginBottom: '16px' }}>
+                <div className="flex justify-between items-center mb-2">
+                  <span style={{ fontSize: '14px', fontWeight: 700, color: 'white' }}>독서 진행률</span>
+                  <span style={{ fontSize: '14px', fontWeight: 700, color: b.color }}>{pct}%</span>
+                </div>
+                <div className="progress-bar" style={{ height: '8px' }}>
+                  <div className="progress-fill" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${b.color}, ${b.color}88)` }} />
+                </div>
+                <div className="flex justify-between mt-2">
+                  <span style={{ fontSize: '12px', color: '#666' }}>{b.readPages}페이지 읽음</span>
+                  <span style={{ fontSize: '12px', color: '#666' }}>전체 {b.pages}페이지</span>
+                </div>
+              </div>
+
+              {/* 독서 메모 */}
+              {b.review && (
+                <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '18px', marginBottom: '16px' }}>
+                  <div className="flex items-center gap-2 mb-10px" style={{ marginBottom: '10px' }}>
+                    <BookOpen size={16} style={{ color: b.color }} />
+                    <span style={{ fontSize: '14px', fontWeight: 700, color: 'white' }}>나의 독서 메모</span>
+                  </div>
+                  <p style={{ fontSize: '14px', color: '#aaa', lineHeight: 1.7 }}>{b.review}</p>
+                </div>
+              )}
+
+              {/* 책 정보 */}
+              <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '18px', marginBottom: '16px' }}>
+                <span style={{ fontSize: '14px', fontWeight: 700, color: 'white', display: 'block', marginBottom: '12px' }}>책 정보</span>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {[
+                    { label: '저자', value: b.author },
+                    { label: '장르', value: b.genre },
+                    { label: '총 페이지', value: `${b.pages}p` },
+                    { label: '시작일', value: b.date },
+                  ].map(item => (
+                    <div key={item.label} className="flex justify-between">
+                      <span style={{ fontSize: '13px', color: '#666' }}>{item.label}</span>
+                      <span style={{ fontSize: '13px', color: '#ccc', fontWeight: 600 }}>{item.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* 액션 버튼 */}
+              <button className="btn-primary" style={{ background: `linear-gradient(135deg, ${b.color}, ${b.color}99)` }}>
+                {b.status === '완독' ? '✍️ 리뷰 수정하기' : b.status === '읽는 중' ? '📖 독서 기록 업데이트' : '📚 독서 시작하기'}
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="screen fade-in" style={{ background: '#0f0f1a', paddingBottom: '100px' }}>
+          {/* 헤더 */}
+          <div style={{ padding: '52px 20px 20px', background: 'linear-gradient(180deg, #1a0a12 0%, #0f0f1a 100%)' }}>
+            <h2 style={{ fontSize: '24px', fontWeight: 900, color: 'white', marginBottom: '4px' }}>📚 독서 기록</h2>
+            <p style={{ fontSize: '14px', color: '#888' }}>나만의 책 여정을 기록해요</p>
+
+            {/* 탭 */}
+            <div className="flex gap-2 mt-4" style={{ gap: '8px' }}>
+              {[
+                { id: 'reading', label: '읽는 중' },
+                { id: 'done', label: '완독' },
+                { id: 'wish', label: '읽고 싶어요' },
+              ].map(t => (
+                <button key={t.id} onClick={() => setActiveTab(t.id)} style={{
+                  padding: '8px 16px', borderRadius: '20px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', border: 'none',
+                  background: activeTab === t.id ? '#e94560' : 'rgba(255,255,255,0.06)',
+                  color: activeTab === t.id ? 'white' : '#888',
+                  transition: 'all 0.2s',
+                }}>{t.label}</button>
+              ))}
+            </div>
+          </div>
+
+          {/* 통계 */}
+          <div style={{ padding: '0 20px 20px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '20px' }}>
+              {stats.map(s => (
+                <div key={s.label} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '14px', padding: '14px' }}>
+                  <div style={{ fontSize: '20px', marginBottom: '6px' }}>{s.icon}</div>
+                  <div style={{ fontSize: '18px', fontWeight: 900, color: 'white' }}>{s.value}</div>
+                  <div style={{ fontSize: '11px', color: '#666', marginTop: '2px' }}>{s.label}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* 책 목록 */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {books.filter(b =>
+                activeTab === 'reading' ? b.status === '읽는 중' :
+                activeTab === 'done' ? b.status === '완독' :
+                b.status === '읽고 싶어요'
+              ).map(b => {
+                const pct = Math.round((b.readPages / b.pages) * 100);
+                return (
+                  <div key={b.id} className="card-hover" onClick={() => setSelectedBook(b)} style={{
+                    background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)',
+                    borderRadius: '16px', padding: '16px', display: 'flex', gap: '14px', alignItems: 'flex-start',
+                  }}>
+                    <div style={{ width: '52px', height: '72px', borderRadius: '10px', background: `${b.color}22`, border: `1px solid ${b.color}44`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '28px', flexShrink: 0 }}>
+                      {b.emoji}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: '15px', fontWeight: 700, color: 'white', marginBottom: '2px' }}>{b.title}</div>
+                      <div style={{ fontSize: '12px', color: '#888', marginBottom: '8px' }}>{b.author}</div>
+                      {b.status !== '읽고 싶어요' && (
+                        <>
+                          <div className="progress-bar" style={{ height: '4px', marginBottom: '4px' }}>
+                            <div className="progress-fill" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${b.color}, ${b.color}88)` }} />
+                          </div>
+                          <div style={{ fontSize: '11px', color: '#666' }}>{pct}% · {b.readPages}/{b.pages}p</div>
+                        </>
+                      )}
+                      {b.status === '읽고 싶어요' && (
+                        <div style={{ fontSize: '11px', color: '#666' }}>{b.pages}p · {b.genre}</div>
+                      )}
+                    </div>
+                    <ChevronRight size={16} style={{ color: '#444', flexShrink: 0, marginTop: '4px' }} />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // ─── 퀴즈 화면 ────────────────────────────────────────────
+    const QuizScreen = ({ onNavigate }) => {
+      const [quizState, setQuizState] = React.useState('intro'); // intro | playing | result
+      const [currentQ, setCurrentQ] = React.useState(0);
+      const [selected, setSelected] = React.useState(null);
+      const [answers, setAnswers] = React.useState([]);
+      const [showFeedback, setShowFeedback] = React.useState(false);
+
+      const q = quizData[currentQ];
+      const score = answers.filter((a, i) => a === quizData[i].answer).length;
+
+      const handleSelect = (idx) => {
+        if (showFeedback) return;
+        setSelected(idx);
+      };
+
+      const handleNext = () => {
+        if (selected === null) return;
+        setShowFeedback(true);
+        setTimeout(() => {
+          const newAnswers = [...answers, selected];
+          setAnswers(newAnswers);
+          if (currentQ < quizData.length - 1) {
+            setCurrentQ(currentQ + 1);
+            setSelected(null);
+            setShowFeedback(false);
+          } else {
+            setQuizState('result');
+          }
+        }, 900);
+      };
+
+      const handleRestart = () => {
+        setQuizState('intro');
+        setCurrentQ(0);
+        setSelected(null);
+        setAnswers([]);
+        setShowFeedback(false);
+      };
+
+      // 인트로
+      if (quizState === 'intro') {
+        return (
+          <div className="screen fade-in" style={{ background: '#0f0f1a', paddingBottom: '100px' }}>
+            <div style={{ padding: '52px 20px 0' }}>
+              <h2 style={{ fontSize: '24px', fontWeight: 900, color: 'white', marginBottom: '4px' }}>🧩 퀴즈 이벤트</h2>
+              <p style={{ fontSize: '14px', color: '#888', marginBottom: '24px' }}>마임 상식을 테스트해보세요!</p>
+
+              <div style={{ borderRadius: '20px', padding: '28px', background: 'linear-gradient(135deg, #1a0a12, #2a0a1a)', border: '1px solid rgba(233,69,96,0.2)', marginBottom: '24px', textAlign: 'center' }}>
+                <div style={{ fontSize: '64px', marginBottom: '16px' }}>🎭</div>
+                <h3 style={{ fontSize: '22px', fontWeight: 900, color: 'white', marginBottom: '8px' }}>마임 마스터 퀴즈</h3>
+                <p style={{ fontSize: '14px', color: '#aaa', lineHeight: 1.6, marginBottom: '20px' }}>
+                  마임과 공연예술에 관한<br />
+                  재미있는 퀴즈 5문제!
+                </p>
+                <div className="flex justify-center gap-4" style={{ gap: '16px', marginBottom: '20px' }}>
+                  {[
+                    { label: '문제 수', value: '5문제' },
+                    { label: '제한 시간', value: '없음' },
+                    { label: '최대 점수', value: '1000점' },
+                  ].map(item => (
+                    <div key={item.label} style={{ textAlign: 'center' }}>
+                      <div style={{ fontSize: '18px', fontWeight: 900, color: '#e94560' }}>{item.value}</div>
+                      <div style={{ fontSize: '11px', color: '#666' }}>{item.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '16px', marginBottom: '24px' }}>
+                <div style={{ fontSize: '13px', fontWeight: 700, color: 'white', marginBottom: '10px' }}>🏆 획득 가능 배지</div>
+                <div className="flex gap-2" style={{ gap: '8px' }}>
+                  {['🥉 입문자', '🥈 마임팬', '🥇 마임 마스터', '💎 전설'].map(b => (
+                    <div key={b} style={{ background: 'rgba(245,166,35,0.1)', border: '1px solid rgba(245,166,35,0.2)', borderRadius: '8px', padding: '6px 8px', fontSize: '11px', color: '#f5a623' }}>{b}</div>
+                  ))}
+                </div>
+              </div>
+
+              <button className="btn-primary" onClick={() => setQuizState('playing')}>
+                🎯 퀴즈 시작하기
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      // 결과
+      if (quizState === 'result') {
+        const pct = Math.round((score / quizData.length) * 100);
+        const badge = score === 5 ? '💎 전설' : score >= 4 ? '🥇 마임 마스터' : score >= 3 ? '🥈 마임팬' : '🥉 입문자';
+        return (
+          <div className="screen fade-in" style={{ background: '#0f0f1a', paddingBottom: '100px' }}>
+            <div style={{ padding: '52px 20px 0' }}>
+              <div style={{ textAlign: 'center', marginBottom: '28px' }}>
+                <div style={{ fontSize: '72px', marginBottom: '12px' }}>{score === 5 ? '🏆' : score >= 3 ? '🎉' : '😅'}</div>
+                <h2 style={{ fontSize: '26px', fontWeight: 900, color: 'white', marginBottom: '6px' }}>퀴즈 완료!</h2>
+                <p style={{ fontSize: '14px', color: '#888' }}>당신의 마임 지식은?</p>
+              </div>
+
+              <div style={{ background: 'linear-gradient(135deg, #1a0a12, #2a0a1a)', border: '1px solid rgba(233,69,96,0.2)', borderRadius: '20px', padding: '24px', marginBottom: '20px', textAlign: 'center' }}>
+                <div style={{ fontSize: '48px', fontWeight: 900, color: '#e94560', marginBottom: '4px' }}>{score * 200}점</div>
+                <div style={{ fontSize: '16px', color: '#aaa', marginBottom: '16px' }}>정답 {score} / {quizData.length}문제</div>
+                <div className="progress-bar" style={{ height: '10px', marginBottom: '16px' }}>
+                  <div className="progress-fill" style={{ width: `${pct}%` }} />
+                </div>
+                <div className="badge" style={{ background: 'rgba(245,166,35,0.15)', color: '#f5a623', fontSize: '14px', padding: '8px 16px' }}>
+                  {badge}
+                </div>
+              </div>
+
+              {/* 문제별 결과 */}
+              <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '16px', marginBottom: '20px' }}>
+                <div style={{ fontSize: '14px', fontWeight: 700, color: 'white', marginBottom: '12px' }}>문제별 결과</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {quizData.map((qd, i) => (
+                    <div key={i} className="flex items-center gap-3" style={{ gap: '10px' }}>
+                      {answers[i] === qd.answer
+                        ? <CheckCircle size={18} style={{ color: '#10b981', flexShrink: 0 }} />
+                        : <XCircle size={18} style={{ color: '#e94560', flexShrink: 0 }} />}
+                      <span style={{ fontSize: '13px', color: '#aaa', flex: 1 }}>Q{i+1}. {qd.question.slice(0, 20)}...</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', marginBottom: '12px' }}>
+                <button onClick={handleRestart} style={{ flex: 1, padding: '14px', borderRadius: '14px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', fontSize: '14px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                  <RefreshCw size={16} /> 다시 도전
+                </button>
+                <button onClick={() => onNavigate('profile')} style={{ flex: 1, padding: '14px', borderRadius: '14px', background: 'linear-gradient(135deg, #e94560, #c73652)', border: 'none', color: 'white', fontSize: '14px', fontWeight: 700, cursor: 'pointer' }}>
+                  프로필 확인 →
+                </button>
+              </div>
+              <button onClick={() => onNavigate('home')} style={{ width: '100%', padding: '14px', borderRadius: '14px', background: 'transparent', border: '1px solid rgba(255,255,255,0.08)', color: '#888', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
+                홈으로
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      // 퀴즈 진행
+      const isCorrect = showFeedback && selected === q.answer;
+      const isWrong = showFeedback && selected !== q.answer;
+
+      return (
+        <div className="screen fade-in" style={{ background: '#0f0f1a', paddingBottom: '100px' }}>
+          <div style={{ padding: '52px 20px 0' }}>
+            {/* 상단 진행 */}
+            <div className="flex items-center justify-between mb-4" style={{ marginBottom: '16px' }}>
+              <button onClick={() => onNavigate('home')} style={{ background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: '10px', padding: '8px 12px', color: '#aaa', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px' }}>
+                <ArrowLeft size={14} /> 이전
+              </button>
+              <span style={{ fontSize: '13px', color: '#888' }}>{currentQ + 1} / {quizData.length}</span>
+              <div className="badge" style={{ background: 'rgba(233,69,96,0.15)', color: '#e94560', fontSize: '12px' }}>
+                {(answers.filter((a, i) => a === quizData[i].answer).length) * 200}점
+              </div>
+            </div>
+
+            {/* 진행률 바 */}
+            <div className="progress-bar mb-6" style={{ marginBottom: '24px' }}>
+              <div className="progress-fill" style={{ width: `${((currentQ) / quizData.length) * 100}%` }} />
+            </div>
+
+            {/* 문제 */}
+            <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '20px', padding: '24px', marginBottom: '20px' }}>
+              <div style={{ fontSize: '11px', color: '#e94560', fontWeight: 700, letterSpacing: '2px', marginBottom: '12px' }}>QUESTION {currentQ + 1}</div>
+              <p style={{ fontSize: '17px', fontWeight: 700, color: 'white', lineHeight: 1.6 }}>{q.question}</p>
+            </div>
+
+            {/* 선택지 */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}>
+              {q.options.map((opt, idx) => {
+                let bg = 'rgba(255,255,255,0.04)';
+                let border = '1px solid rgba(255,255,255,0.07)';
+                let color = '#ccc';
+                if (selected === idx && !showFeedback) {
+                  bg = 'rgba(233,69,96,0.15)';
+                  border = '1px solid rgba(233,69,96,0.5)';
+                  color = 'white';
+                }
+                if (showFeedback && idx === q.answer) {
+                  bg = 'rgba(16,185,129,0.15)';
+                  border = '1px solid rgba(16,185,129,0.5)';
+                  color = '#10b981';
+                }
+                if (showFeedback && selected === idx && idx !== q.answer) {
+                  bg = 'rgba(233,69,96,0.15)';
+                  border = '1px solid rgba(233,69,96,0.5)';
+                  color = '#e94560';
+                }
+                return (
+                  <button key={idx} onClick={() => handleSelect(idx)} style={{
+                    background: bg, border, borderRadius: '14px', padding: '16px 18px',
+                    color, fontSize: '15px', fontWeight: 600, textAlign: 'left', cursor: showFeedback ? 'default' : 'pointer',
+                    display: 'flex', alignItems: 'center', gap: '12px', transition: 'all 0.2s',
+                  }}>
+                    <span style={{
+                      width: '28px', height: '28px', borderRadius: '50%', flexShrink: 0,
+                      background: selected === idx ? (showFeedback ? (idx === q.answer ? '#10b981' : '#e94560') : '#e94560') : 'rgba(255,255,255,0.08)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontSize: '12px', fontWeight: 900, color: 'white',
+                    }}>
+                      {showFeedback && idx === q.answer ? '✓' : showFeedback && selected === idx ? '✗' : String.fromCharCode(65 + idx)}
+                    </span>
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 피드백 */}
+            {showFeedback && (
+              <div style={{
+                borderRadius: '14px', padding: '14px 16px', marginBottom: '16px',
+                background: isCorrect ? 'rgba(16,185,129,0.1)' : 'rgba(233,69,96,0.1)',
+                border: `1px solid ${isCorrect ? 'rgba(16,185,129,0.3)' : 'rgba(233,69,96,0.3)'}`,
+              }}>
+                <div style={{ fontSize: '14px', fontWeight: 700, color: isCorrect ? '#10b981' : '#e94560', marginBottom: '4px' }}>
+                  {isCorrect ? '🎉 정답입니다!' : '❌ 오답입니다!'}
+                </div>
+                <p style={{ fontSize: '13px', color: '#aaa', lineHeight: 1.5 }}>{q.fact}</p>
+              </div>
+            )}
+
+            {/* 다음 버튼 */}
+            <button
+              onClick={handleNext}
+              disabled={selected === null}
+              className={selected !== null ? 'btn-primary' : 'btn-disabled'}
+              style={{ transition: 'all 0.3s' }}
+            >
+              {currentQ < quizData.length - 1 ? '다음 문제 →' : '결과 확인하기 🏆'}
+            </button>
+          </div>
+        </div>
+      );
+    };
+
+    // ─── 프로필 화면 ──────────────────────────────────────────
+    const ProfileScreen = ({ onNavigate }) => {
+      const badges = [
+        { emoji: '🏆', label: '마임 마스터', color: '#f5a623' },
+        { emoji: '🎭', label: '공연 탐험가', color: '#e94560' },
+        { emoji: '⭐', label: '퀴즈 챔피언', color: '#7c3aed' },
+        { emoji: '💎', label: '전설의 관객', color: '#0ea5e9' },
+      ];
+
+      return (
+        <div className="screen fade-in" style={{ background: '#0f0f1a', paddingBottom: '100px' }}>
+          {/* 헤더 */}
+          <div style={{ padding: '52px 20px 24px', background: 'linear-gradient(180deg, #1a0a12 0%, #0f0f1a 100%)' }}>
+            <div className="flex items-center gap-4" style={{ gap: '16px', marginBottom: '20px' }}>
+              <div style={{ width: '72px', height: '72px', borderRadius: '50%', background: 'linear-gradient(135deg, #e94560, #f5a623)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '32px', flexShrink: 0 }}>
+                🎭
+              </div>
+              <div>
+                <h2 style={{ fontSize: '20px', fontWeight: 900, color: 'white', marginBottom: '2px' }}>마임팬_이서연</h2>
+                <div className="badge" style={{ background: 'rgba(233,69,96,0.15)', color: '#e94560', fontSize: '12px' }}>
+                  🌟 축제 탐험가 Lv.3
+                </div>
+              </div>
+            </div>
+
+            {/* 통계 */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+              {[
+                { label: '퀴즈 참여', value: '12회' },
+                { label: '관심 공연', value: '5개' },
+                { label: '획득 배지', value: '4개' },
+              ].map(s => (
+                <div key={s.label} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '12px', padding: '12px', textAlign: 'center' }}>
+                  <div style={{ fontSize: '18px', fontWeight: 900, color: 'white' }}>{s.value}</div>
+                  <div style={{ fontSize: '11px', color: '#666', marginTop: '2px' }}>{s.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ padding: '0 20px' }}>
+            {/* 배지 */}
+            <div style={{ marginBottom: '20px' }}>
+              <h3 style={{ fontSize: '15px', fontWeight: 700, color: 'white', marginBottom: '12px' }}>🏆 획득한 배지</h3>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                {badges.map(b => (
+                  <div key={b.label} style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${b.color}33`, borderRadius: '14px', padding: '14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: `${b.color}22`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', flexShrink: 0 }}>
+                      {b.emoji}
+                    </div>
+                    <div style={{ fontSize: '13px', fontWeight: 700, color: 'white' }}>{b.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 최근 본 공연 */}
+            <div style={{ marginBottom: '20px' }}>
+              <h3 style={{ fontSize: '15px', fontWeight: 700, color: 'white', marginBottom: '12px' }}>🎭 최근 본 공연</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {performances.slice(0, 3).map(p => (
+                  <div key={p.id} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '12px', padding: '12px 14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <span style={{ fontSize: '20px' }}>{p.emoji}</span>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: '13px', fontWeight: 700, color: 'white' }}>{p.title}</div>
+                      <div style={{ fontSize: '11px', color: '#666' }}>{p.time}</div>
+                    </div>
+                    <Heart size={16} style={{ color: '#e94560' }} />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 설정 */}
+            <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', overflow: 'hidden' }}>
+              {['알림 설정', '관심 카테고리 편집', '앱 정보', '로그아웃'].map((item, i) => (
+                <div key={item} style={{
+                  padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                  borderBottom: i < 3 ? '1px solid rgba(255,255,255,0.05)' : 'none',
+                  cursor: 'pointer',
+                }}>
+                  <span style={{ fontSize: '14px', color: item === '로그아웃' ? '#e94560' : '#ccc' }}>{item}</span>
+                  {item !== '로그아웃' && <ChevronRight size={16} style={{ color: '#444' }} />}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // ─── 메인 앱 ──────────────────────────────────────────────
+    const App = () => {
+      const [screen, setScreen] = React.useState('welcome'); // welcome | home | performance | quiz | result | profile
+
+      const handleTabChange = (tab) => {
+        if (tab === 'home') setScreen('home');
+        else if (tab === 'performance') setScreen('performance');
+        else if (tab === 'quiz') setScreen('quiz');
+        else if (tab === 'profile') setScreen('profile');
+      };
+
+      const getActiveTab = () => {
+        if (screen === 'home') return 'home';
+        if (screen === 'performance') return 'performance';
+        if (screen === 'quiz') return 'quiz';
+        if (screen === 'profile') return 'profile';
+        return '';
+      };
+
+      return (
+        <div className="phone-frame">
+          {screen === 'welcome' && <WelcomeScreen onStart={() => setScreen('performance')} />}
+          {screen === 'home' && <HomeScreen onNavigate={setScreen} />}
+          {screen === 'performance' && <PerformanceScreen onNavigate={setScreen} />}
+          {screen === 'quiz' && <QuizScreen onNavigate={setScreen} />}
+          {screen === 'profile' && <ProfileScreen onNavigate={setScreen} />}
+
+          {screen !== 'welcome' && (
+            <TabBar activeTab={getActiveTab()} onTabChange={handleTabChange} />
+          )}
+        </div>
+      );
+    };
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
